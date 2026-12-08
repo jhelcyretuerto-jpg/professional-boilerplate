@@ -80,3 +80,7 @@ const startServer = async () => {
 
 startServer();
 
+import compression from 'compression';
+
+
+app.use(compression());

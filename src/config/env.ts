@@ -1,7 +1,6 @@
 import * as dotenv from 'dotenv';
 import Joi from 'joi';
 
-
 dotenv.config();
 
 const envSchema = Joi.object({
@@ -14,12 +13,10 @@ const envSchema = Joi.object({
    DB_USERNAME: Joi.string().required(),
    DB_PASSWORD: Joi.string().required(),
    DB_DATABASE: Joi.string().required(),
+   DB_SSL: Joi.boolean().default(false),
    FRONTEND_URL: Joi.string().uri().default('http://localhost:4200'),
-  
-   // Add JWT configuration
    JWT_SECRET: Joi.string().min(32).required(),
    JWT_EXPIRES_IN: Joi.string().default('24h'),
-   
    SMTP_HOST: Joi.string().required(),
    SMTP_PORT: Joi.number().default(587),
    SMTP_USER: Joi.string().required(),
@@ -27,16 +24,13 @@ const envSchema = Joi.object({
    EMAIL_FROM: Joi.string().email().required(),
 }).unknown();
 
-
 const { value: env, error } = envSchema.prefs({
-   errors: { label: 'key' }
+   errors: { label: 'key' },
 }).validate(process.env);
 
-
 if (error) {
-   throw new Error(`❌ Environment validation error: ${error.message}`);
+   throw new Error(`Environment validation error: ${error.message}`);
 }
-
 
 export const config = {
    env: env.NODE_ENV,
@@ -50,14 +44,13 @@ export const config = {
        username: env.DB_USERNAME,
        password: env.DB_PASSWORD,
        database: env.DB_DATABASE,
+       ssl: env.DB_SSL,
    },
    frontendUrl: env.FRONTEND_URL,
-
    jwt: {
        secret: env.JWT_SECRET,
        expiresIn: env.JWT_EXPIRES_IN,
    },
-
     email: {
        host: env.SMTP_HOST,
        port: env.SMTP_PORT,
@@ -65,5 +58,4 @@ export const config = {
        pass: env.SMTP_PASS,
        from: env.EMAIL_FROM,
    },
-
 };
