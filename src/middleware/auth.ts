@@ -14,6 +14,7 @@ declare global {
            user?: {
                userId: number;
                email: string;
+               role: 'admin' | 'user';
            };
        }
    }

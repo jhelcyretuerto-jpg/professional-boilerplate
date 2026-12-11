@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { config } from './env';
 import { User } from '../entities/user';
+import { Task } from '../entities/task';
 import path from 'path';
 
 export const AppDataSource = new DataSource({
@@ -15,7 +16,7 @@ export const AppDataSource = new DataSource({
    // SSL for cloud databases
    ssl: config.db.ssl ? { rejectUnauthorized: false } : undefined,
   
-   entities: [User],
+   entities: [User, Task],
   
    // CRITICAL: Never use synchronize in production!
    synchronize: false,

@@ -20,7 +20,7 @@ export class UserService {
         const skip = (page - 1) * limit;
         
         return userRepository.findAndCount({
-            select: {'id': true, 'name': true, 'email': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
+            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
             order: { [sort]: order },
             skip,
             take: limit,
@@ -30,7 +30,7 @@ export class UserService {
     static async findById(id: number): Promise<User> {
         const user = await userRepository.findOne({
             where: { id },
-            select: {'id': true, 'name': true, 'email': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
+            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
         });
         
         if (!user) {
@@ -55,10 +55,12 @@ export class UserService {
         }
         
         const hashedPassword = await bcrypt.hash(data.password, 10);
+        const adminCount = await userRepository.count({ where: { role: 'admin' } });
         
         const user = userRepository.create({
             ...data,
             password: hashedPassword,
+            role: adminCount === 0 ? 'admin' : 'user',
         });
         
         const savedUser = await userRepository.save(user);

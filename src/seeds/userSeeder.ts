@@ -14,12 +14,16 @@ export const seedUsers = async () => {
             email: 'admin@example.com',
             password: await bcrypt.hash('Admin123!', 10),
             isActive: true,
+            role: 'admin' as const,
+            isVerified: true,
         },
         {
             name: 'Test User',
             email: 'test@example.com',
             password: await bcrypt.hash('Test123!', 10),
             isActive: true,
+            role: 'user' as const,
+            isVerified: true,
         },
     ];
 

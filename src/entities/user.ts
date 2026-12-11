@@ -4,9 +4,11 @@ import {
     Column,
     CreateDateColumn,
     UpdateDateColumn,
-    Index
+    Index,
+    OneToMany
 
 } from 'typeorm';
+import { Task } from './task';
 
 @Entity('users')
 @Index(['email'], { unique: true })
@@ -16,6 +18,9 @@ import {
 export class User {
     @PrimaryGeneratedColumn()
     id!: number;
+
+    @Column({ type: 'enum', enum: ['admin', 'user'], default: 'user' })
+    role!: 'admin' | 'user';
 
     @Column({ type: 'varchar', length: 100 })
     name!: string;
@@ -53,4 +58,7 @@ export class User {
 
     @UpdateDateColumn()
     updatedAt!: Date;
+
+    @OneToMany(() => Task, task => task.user)
+    tasks!: Task[];
 }

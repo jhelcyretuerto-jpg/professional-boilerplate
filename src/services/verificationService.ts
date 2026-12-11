@@ -44,11 +44,13 @@ export class VerificationService {
 
 
        // 4. Create user (unverified)
+       const adminCount = await userRepository.count({ where: { role: 'admin' } });
        const user = userRepository.create({
            name,
            email,
            password: hashedPassword,
            age,
+           role: adminCount === 0 ? 'admin' : 'user',
            isVerified: false,
            verificationToken,
            verificationTokenExpiry,

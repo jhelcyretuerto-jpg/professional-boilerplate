@@ -17,6 +17,7 @@ interface LoginInput {
 interface TokenPayload {
     userId: number;
     email: string;
+    role: 'admin' | 'user';
 }
 
 interface AuthResponse {
@@ -25,6 +26,7 @@ interface AuthResponse {
         id: number;
         email: string;
         name: string;
+        role: 'admin' | 'user';
     };
 }
 
@@ -45,6 +47,7 @@ export class AuthService {
                 password: true,
                 isActive: true,
                 isVerified: true,
+                role: true,
                 age: true,
                 createdAt: true,
                 updatedAt: true,
@@ -85,6 +88,7 @@ export class AuthService {
         const tokenPayload: TokenPayload = {
             userId: user.id,
             email: user.email,
+            role: user.role,
         };
 
         const token = jwt.sign(tokenPayload, config.jwt.secret, {
@@ -100,6 +104,7 @@ export class AuthService {
                 id: user.id,
                 email: user.email,
                 name: user.name,
+                role: user.role,
             },
         };
     }
@@ -137,6 +142,7 @@ export class AuthService {
                 name: true,
                 email: true,
                 isActive: true,
+                role: true,
                 age: true,
                 createdAt: true,
                 updatedAt: true,
