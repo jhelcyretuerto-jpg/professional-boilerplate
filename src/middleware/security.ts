@@ -30,9 +30,24 @@ export const apiLimiter = rateLimit({
 });
 export const corsMiddleware = cors({
    // In production, only allow your frontend domain
-   origin: config.isProd
-       ? config.frontendUrl  // e.g., 'https://your-app.vercel.app'
-       : ['http://localhost:4200', 'http://localhost:3000'],
+   origin: (origin, callback) => {
+       if (!origin) {
+           callback(null, true);
+           return;
+       }
+
+       if (config.isProd) {
+           callback(null, origin === config.frontendUrl);
+           return;
+       }
+
+       try {
+           const { hostname } = new URL(origin);
+           callback(null, hostname === 'localhost' || hostname === '127.0.0.1');
+       } catch {
+           callback(null, false);
+       }
+   },
    credentials: true,
    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],

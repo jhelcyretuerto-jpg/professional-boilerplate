@@ -16,6 +16,7 @@ interface RegisterInput {
    email: string;
    password: string;
    age?: number;
+   gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
 }
 
 
@@ -24,7 +25,7 @@ export class VerificationService {
     * Register new user and send verification email
     */
    static async register(input: RegisterInput) {
-       const { name, email, password, age } = input;
+       const { name, email, password, age, gender } = input;
 
 
        // 1. Check if email already exists
@@ -50,6 +51,7 @@ export class VerificationService {
            email,
            password: hashedPassword,
            age,
+           gender,
            role: adminCount === 0 ? 'admin' : 'user',
            isVerified: false,
            verificationToken,

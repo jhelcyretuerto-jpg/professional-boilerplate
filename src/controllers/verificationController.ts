@@ -42,7 +42,7 @@ export class VerificationController {
    static async resendVerification(req: Request, res: Response) {
        const { email } = req.body;
       
-       const result = await VerificationService.resendVerification(email);
+       const result = await VerificationService.resendVerification(email);``
       
        sendSuccess(res, null, result.message);
    }

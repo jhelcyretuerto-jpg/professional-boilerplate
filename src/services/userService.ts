@@ -14,13 +14,15 @@ interface FindAllOptions {
     order: 'ASC' | 'DESC';
 }
 
+type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say';
+
 export class UserService {
     static async findAll(options: FindAllOptions): Promise<[User[], number]> {
         const { page, limit, sort, order } = options;
         const skip = (page - 1) * limit;
         
         return userRepository.findAndCount({
-            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
+            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'gender': true, 'createdAt': true, 'updatedAt': true},
             order: { [sort]: order },
             skip,
             take: limit,
@@ -30,7 +32,7 @@ export class UserService {
     static async findById(id: number): Promise<User> {
         const user = await userRepository.findOne({
             where: { id },
-            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'createdAt': true, 'updatedAt': true},
+            select: {'id': true, 'name': true, 'email': true, 'role': true, 'isActive': true, 'age': true, 'gender': true, 'createdAt': true, 'updatedAt': true},
         });
         
         if (!user) {
@@ -44,7 +46,8 @@ export class UserService {
         name: string; 
         email: string; 
         password: string; 
-        age?: number 
+        age?: number;
+        gender?: Gender;
     }): Promise<User> {
         const existing = await userRepository.findOne({ 
             where: { email: data.email } 
@@ -61,6 +64,10 @@ export class UserService {
             ...data,
             password: hashedPassword,
             role: adminCount === 0 ? 'admin' : 'user',
+            isActive: true,
+            isVerified: true,
+            verificationToken: null,
+            verificationTokenExpiry: null,
         });
         
         const savedUser = await userRepository.save(user);

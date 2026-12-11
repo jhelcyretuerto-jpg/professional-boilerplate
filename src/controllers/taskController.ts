@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { TaskService } from '../services/taskService';
-import { ValidationError } from '../utils/error';
+import { UnauthorizedError, ValidationError } from '../utils/error';
 
 const VALID_STATUSES = ['pending', 'in-progress', 'completed'] as const;
 const VALID_PRIORITIES = ['low', 'medium', 'high'] as const;
@@ -25,8 +25,14 @@ function toApiTask<T extends { status: string }>(task: T): T {
 }
 
 export class TaskController {
-    static async getAllTasks(req: Request, res: Response): Promise<void> {
-        const tasks = await TaskService.findAll();
+    static async getTasks(req: Request, res: Response): Promise<void> {
+        if (!req.user) {
+            throw new UnauthorizedError();
+        }
+
+        const tasks = req.user.role === 'admin'
+            ? await TaskService.findAll()
+            : await TaskService.findByUser(req.user.userId);
 
         res.json({
             success: true,
@@ -47,8 +53,21 @@ export class TaskController {
     }
 
     static async createTask(req: Request, res: Response): Promise<void> {
-        const userId = parseId(req.params.userId, 'User ID');
         const input = req.body ?? {};
+        const requestedUserId = req.params.userId ?? input.userId;
+        const userId = requestedUserId === undefined
+            ? req.user?.userId
+            : Number(requestedUserId);
+
+        if (req.params.userId === undefined && req.user?.role !== 'admin' && input.userId !== undefined) {
+            if (Number(input.userId) !== req.user?.userId) {
+                throw new ValidationError('You can only create tasks for your own account');
+            }
+        }
+
+        if (!userId || !Number.isInteger(userId) || userId < 1) {
+            throw new ValidationError('User ID must be a positive number');
+        }
 
         if (input.status !== undefined && !VALID_STATUSES.includes(input.status)) {
             throw new ValidationError(`Status must be one of: ${VALID_STATUSES.join(', ')}`);

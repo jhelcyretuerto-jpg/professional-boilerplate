@@ -53,6 +53,14 @@ export class User {
     @Column({ type: 'int', nullable: true })
     age!: number;
 
+    @Column({
+        type: 'enum',
+        enum: ['male', 'female', 'other', 'prefer_not_to_say'],
+        nullable: true,
+        default: null,
+    })
+    gender!: 'male' | 'female' | 'other' | 'prefer_not_to_say' | null;
+
     @CreateDateColumn()
     createdAt!: Date;
 

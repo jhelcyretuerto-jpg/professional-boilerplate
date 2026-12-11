@@ -27,6 +27,7 @@ interface AuthResponse {
         email: string;
         name: string;
         role: 'admin' | 'user';
+        gender: 'male' | 'female' | 'other' | 'prefer_not_to_say' | null;
     };
 }
 
@@ -49,6 +50,7 @@ export class AuthService {
                 isVerified: true,
                 role: true,
                 age: true,
+                gender: true,
                 createdAt: true,
                 updatedAt: true,
             },
@@ -105,6 +107,7 @@ export class AuthService {
                 email: user.email,
                 name: user.name,
                 role: user.role,
+                gender: user.gender,
             },
         };
     }
@@ -144,6 +147,7 @@ export class AuthService {
                 isActive: true,
                 role: true,
                 age: true,
+                gender: true,
                 createdAt: true,
                 updatedAt: true,
             },

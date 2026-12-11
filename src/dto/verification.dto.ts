@@ -39,6 +39,9 @@ export const registerSchema = Joi.object({
        .min(13)
        .max(120)
        .optional(),
+   gender: Joi.string()
+       .valid('male', 'female', 'other', 'prefer_not_to_say')
+       .optional(),
 });
 
 

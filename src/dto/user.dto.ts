@@ -35,12 +35,16 @@ export const createUserSchema = Joi.object({
         .min(13)
         .max(120)
         .optional(),
+    gender: Joi.string()
+        .valid('male', 'female', 'other', 'prefer_not_to_say')
+        .optional(),
 });
 
 export const updateUserSchema = Joi.object({
     name: Joi.string().min(2).max(100),
     email: Joi.string().email({ tlds: { allow: false } }),
     age: Joi.number().integer().min(13).max(120),
+    gender: Joi.string().valid('male', 'female', 'other', 'prefer_not_to_say'),
     isActive: Joi.boolean(),
 }).min(1);
 

@@ -16,6 +16,7 @@ export const seedUsers = async () => {
             isActive: true,
             role: 'admin' as const,
             isVerified: true,
+            gender: 'prefer_not_to_say' as const,
         },
         {
             name: 'Test User',
@@ -24,6 +25,7 @@ export const seedUsers = async () => {
             isActive: true,
             role: 'user' as const,
             isVerified: true,
+            gender: 'prefer_not_to_say' as const,
         },
     ];
 
