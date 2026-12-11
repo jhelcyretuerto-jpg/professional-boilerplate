@@ -16,6 +16,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { authRoutes } from './routes/authRoutes';
 import { healthRoutes } from './routes/healthRoutes';
 import taskRoutes from './routes/taskRoutes';
+import { userRoutes } from './routes/userRoutes';
 
 const app = express();
 
@@ -39,7 +40,8 @@ app.use(requestLoggingMiddleware);
 app.use('/health', healthRoutes);
 app.use('/api', apiLimiter);
 app.use('/api/auth', authRoutes);
-app.use('/api', taskRoutes); // NEW: /api/users/:userId/tasks
+app.use('/api/users', userRoutes);
+app.use('/api', taskRoutes);
 
 // Must come AFTER all routes
 app.use(notFoundHandler);

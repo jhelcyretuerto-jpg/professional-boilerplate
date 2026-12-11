@@ -20,6 +20,18 @@ function ownTasksOnly(req: Request, res: Response, next: NextFunction): void {
   next();
 }
 
+function adminOnly(req: Request, res: Response, next: NextFunction): void {
+  if (req.user?.role !== 'admin') {
+    res.status(403).json({
+      success: false,
+      error: { code: 'FORBIDDEN', message: 'Admin access required' },
+    });
+    return;
+  }
+  next();
+}
+
+router.get('/tasks', authMiddleware, adminOnly, asyncHandler(TaskController.getAllTasks));
 router.get('/users/:userId/tasks', authMiddleware, ownTasksOnly, asyncHandler(TaskController.getUserTasks));
 router.post('/users/:userId/tasks', authMiddleware, ownTasksOnly, asyncHandler(TaskController.createTask));
 router.put('/users/:userId/tasks/:id', authMiddleware, ownTasksOnly, asyncHandler(TaskController.updateTask));

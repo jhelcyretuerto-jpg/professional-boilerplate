@@ -25,6 +25,16 @@ function toApiTask<T extends { status: string }>(task: T): T {
 }
 
 export class TaskController {
+    static async getAllTasks(req: Request, res: Response): Promise<void> {
+        const tasks = await TaskService.findAll();
+
+        res.json({
+            success: true,
+            count: tasks.length,
+            data: tasks.map(toApiTask),
+        });
+    }
+
     static async getUserTasks(req: Request, res: Response): Promise<void> {
         const userId = parseId(req.params.userId, 'User ID');
         const tasks = await TaskService.findByUser(userId);

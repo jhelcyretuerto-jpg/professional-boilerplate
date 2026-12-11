@@ -17,6 +17,13 @@ export interface CreateTaskInput {
 export type UpdateTaskInput = Partial<CreateTaskInput>;
 
 export class TaskService {
+    static async findAll(): Promise<Task[]> {
+        return taskRepository.find({
+            relations: { user: true },
+            order: { createdAt: 'DESC' },
+        });
+    }
+
     static async findByUser(userId: number): Promise<Task[]> {
         await this.ensureUserExists(userId);
 

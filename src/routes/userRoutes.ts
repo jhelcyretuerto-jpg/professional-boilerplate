@@ -8,8 +8,21 @@ import {
     paginationQuerySchema 
 } from '../dto/user.dto';
 import { asyncHandler } from '../utils/asyncHandler';
+import { authMiddleware } from '../middleware/auth';
+import { ForbiddenError } from '../utils/error';
+import { NextFunction, Request, Response } from 'express';
 
 export const userRoutes = Router();
+
+const adminOnly = (req: Request, res: Response, next: NextFunction): void => {
+    if (req.user?.role !== 'admin') {
+        next(new ForbiddenError('Admin access required'));
+        return;
+    }
+    next();
+};
+
+userRoutes.use(authMiddleware, adminOnly);
 
 userRoutes.get(
     '/',
